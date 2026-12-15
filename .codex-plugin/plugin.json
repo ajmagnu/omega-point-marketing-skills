@@ -1,13 +1,11 @@
 {
-  "name": "marketing-skills",
-  "description": "Marketing skills for Claude Code, Codex and AI agents: SEO, AI search (GEO / AEO), Google and Meta ads, cold email, lead enrichment, UGC video and more",
+  "name": "omega-point-marketing-skills",
   "version": "1.0.0",
+  "description": "Local marketing workflows for personal projects and client engagements.",
   "author": {
-    "name": "Graphed",
-    "url": "https://www.graphed.com"
+    "name": "Omega Point"
   },
-  "homepage": "https://www.graphed.com/skills",
-  "repository": "https://github.com/graphed-inc/marketing-skills",
+  "repository": "https://github.com/ajmagnu/omega-point-marketing-skills",
   "license": "MIT",
   "skills": "./skills/"
 }

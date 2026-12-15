@@ -113,7 +113,7 @@ def main(d):
     words = [w for s in json.load(open(os.path.join(d, "audio", "words.json")))["segments"] for w in s["words"] if "start" in w]
     caps = captions(words)
     shots = plan["shots"]
-    os.makedirs(os.path.join(d, "out"), exist_ok=True)
+    os.makedirs(os.path.join(d, "out"), exist_ok=False)
     pic = os.path.join(d, "out", "picture.mp4")
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                             "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", pic], stdin=subprocess.PIPE)
@@ -139,7 +139,8 @@ def main(d):
             enc.stdin.write(img.tobytes())
             fi += 1
     enc.stdin.close()
-    enc.wait()
+    if enc.wait():
+        raise RuntimeError("Picture encode failed")
     # sound
     SR = 48000
     load = lambda p: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
@@ -152,7 +153,7 @@ def main(d):
     for phrase, fx, gain in plan.get("sfx", []):
         want = phrase.lower().split()
         hit = next((i for i in range(len(toks)) if toks[i:i + len(want)] == want), None)
-        path = os.path.join(SKILL, "sfx", fx + ".mp3")
+        path = os.path.join(d, "sfx", fx + ".mp3")
         if hit is None or not os.path.exists(path):
             print("sound effect skipped:", phrase, fx)
             continue

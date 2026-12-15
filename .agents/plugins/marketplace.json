@@ -1,11 +1,11 @@
 {
-  "name": "graphed",
+  "name": "omega-point",
   "interface": {
-    "displayName": "Graphed Marketing Skills"
+    "displayName": "Omega Point"
   },
   "plugins": [
     {
-      "name": "marketing-skills",
+      "name": "omega-point-marketing-skills",
       "source": {
         "source": "local",
         "path": "./"

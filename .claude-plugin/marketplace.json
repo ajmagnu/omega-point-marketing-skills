@@ -1,17 +1,12 @@
 {
-  "name": "graphed",
+  "name": "omega-point",
   "owner": {
-    "name": "Graphed",
-    "url": "https://www.graphed.com"
-  },
-  "metadata": {
-    "description": "Marketing skills for Claude Code, Codex and AI agents: SEO, AI search (GEO / AEO), Google and Meta ads, cold email, lead enrichment, UGC video and more",
-    "version": "1.0.0"
+    "name": "Omega Point"
   },
   "plugins": [
     {
-      "name": "marketing-skills",
-      "description": "Marketing skills that do the work, not only advise: AI SEO tool, AI search tracking, ad spy, static ads, UGC video ads, AI video editor, TAM map, enrichment tables, LinkedIn engager leads, AI Slack teammate, analytics dashboards and more. Runs on Graphed Tools and the graphed CLI.",
+      "name": "omega-point-marketing-skills",
+      "description": "Local marketing workflows for personal projects and client engagements.",
       "source": "./"
     }
   ]

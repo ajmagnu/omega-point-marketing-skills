@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.pyc
+.env*
+*.pem
+*.key
+*.csv
+*.xlsx
+*.sqlite*
+*.log
+clients/
+projects/
+inputs/
+outputs/
+project.json
+brief.md
+.venv/
