@@ -29,9 +29,10 @@ class Toolkit(unittest.TestCase):
 
     def test_demo(self):
         d = demo.run() / "outputs"
-        self.assertEqual(len(list(d.glob("*/report.html"))), 6)
+        self.assertEqual(len(list(d.glob("*/report.html"))), 7)
         def output(kind):
             return json.loads(next(d.glob("*-" + kind + "/report.json")).read_text())
+        self.assertEqual(output("channels")[0]["share_pct"], "90.00")
         self.assertEqual(output("ads")[0]["roas"], "5.00")
         self.assertIsNone(output("ads")[1]["cpa"])
         self.assertEqual(output("search")[0]["ctr_pct"], "2.50")
@@ -40,6 +41,22 @@ class Toolkit(unittest.TestCase):
         self.assertEqual([r["disposition"] for r in output("contacts")], ["exclude", "hold"])
         self.assertEqual(output("accounts")[0]["heat"], 15)
         self.assertEqual(output("accounts")[1]["action"], "Exclude")
+
+    def test_start(self):
+        self.assertEqual(len(ops.skill_names()), 22)
+        for skill in ops.skill_names():
+            job = ops.start_job(self.a, skill, "Review the campaign")
+            self.assertEqual(job.parent.parent, self.a / "outputs")
+            content = job.read_text()
+            self.assertIn(str(ops.ROOT / "skills" / skill / "SKILL.md"), content)
+            self.assertIn(str(self.a / "brief.md"), content)
+            self.assertNotIn(str(self.b), content)
+        for skill in ["../other", "disabled"]:
+            with self.assertRaises(ValueError):
+                ops.start_job(self.a, skill, "Bad workflow")
+        with self.assertRaises(ValueError):
+            ops.start_job(self.a, "seo", "  ")
+        self.assertFalse(list((self.b / "outputs").iterdir()))
 
     def test_scope(self):
         for name in ("..", "../test-b", "test_b", "/tmp", "Test-b"):

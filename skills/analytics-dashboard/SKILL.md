@@ -9,6 +9,8 @@ Use one explicitly identified project and its brief. Work from its own inputs an
 
 Start with the decision and the person making it. Define a primary outcome, leading indicators and a guardrail. Record numerator, denominator, grain, window, timezone, attribution model, source and refresh date for each KPI. Check unique IDs and totals before and after joins. Aggregate one-to-many facts separately first.
 
+For acquisition mix, run `python3 ops.py run SLUG channels` in a checkout with inputs/channels.csv (channel,sessions,engaged_sessions,key_events). Use non-overlapping rows from one property, window and event definition. A direct GA4 read is optional. Check the companion JSON for sampling, thresholding and data loss. Key events per 100 sessions can exceed 100. They do not measure the percentage of visitors who converted.
+
 For campaign economics use inputs/ads.csv with campaign,cost,clicks,conversions,value and run `python3 ops.py run SLUG ads` in a checkout. Other report types are described in the root README. For a custom export generate a standalone HTML report with escaped labels, embedded styles and no trackers, external scripts or remote fonts. Exclude personal identifiers from client-facing views.
 
 Lead with actual vs baseline and target, show a time trend and the segment driving change, then a reconciliation table and next decision. Recompute ratios from sums. Represent missing data as unknown and label partial periods. Verify the HTML offline and compare three underlying rows with the source. Provide the artifact and reproducible refresh steps.

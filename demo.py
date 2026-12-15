@@ -8,6 +8,7 @@ import ops
 
 
 SAMPLES = {
+    "channels.csv": "channel,sessions,engaged_sessions,key_events\nOrganic Search,180,90,11\nEmail,20,12,2\n",
     "ads.csv": "campaign,search_term,cost,clicks,conversions,value\nTest,product demo,120,40,3,600\nTest,free course,90,45,0,0\n",
     "search.csv": "query,page,impressions,clicks,position\nproduct guide,https://example.org/guide,1800,45,8.1\n",
     "contacts.csv": "email,suppressed,status\none@example.org,0,verified\nONE@example.org,1,unknown\ntwo@example.org,0,unknown\n",

@@ -2,7 +2,7 @@
 
 A local-first fork for doing marketing work across your own projects and client engagements. One toolkit, one private workspace per engagement. No Graphed login, CLI, tool router, hosting, warehouse or credits.
 
-**What runs here** — 22 agent playbooks, six executable reports, two optional direct data connections, and local media utilities. The default path uses files. Your agent or model still runs wherever you configure it. Review its data policy before opening sensitive inputs.
+**What runs here** — 22 agent playbooks, seven executable reports, three optional direct data connections, and local media utilities. The default path uses files. Your agent or model still runs wherever you configure it. Review its data policy before opening sensitive inputs.
 
 ## Try it in a minute
 
@@ -15,7 +15,7 @@ python3 demo.py
 python3 -m unittest -v
 ```
 
-Open any of the six printed HTML paths. The demo creates a fresh temporary workspace with fictional inputs. Each report also has a JSON file. Decimal values are serialized as strings to retain precision.
+Open any of the seven printed HTML paths. The demo creates a fresh temporary workspace with fictional inputs. Each report also has a JSON file. Decimal values are serialized as strings to retain precision.
 
 ## Start a project
 
@@ -25,7 +25,7 @@ python3 ops.py init client-a
 python3 ops.py status client-a
 ```
 
-Fill in the brief.md in the printed folder and add normalized exports to its inputs directory. Every command requires the project slug. Reports go in timestamped outputs folders. Nothing is uploaded by the report commands.
+Fill in the brief.md in the printed folder and add normalized exports to its inputs directory. Every engagement command requires the project slug. Reports go in timestamped outputs folders. Nothing is uploaded by the report commands.
 
 ```sh
 python3 ops.py run client-a ads
@@ -36,7 +36,17 @@ Use one slug per engagement, including separate projects for the same client. By
 
 ## Use with an agent
 
-Open this checkout in Codex or Claude Code and reference the relevant SKILL.md directly. For example
+Start a job from the checkout. Use a short generic goal so private details stay out of shell history.
+
+```sh
+python3 ops.py list
+python3 ops.py start client-a ai-marketing-agent --goal "Plan the first two weeks of growth work"
+```
+
+Open the printed `job.md` in Codex or Claude Code and ask the agent to carry it out. It points to the selected workflow, project brief, inputs and a new output directory. The command prepares the job locally. It never contacts a model. Use a fresh agent session for each client and give it access only to the toolkit and that client's folder.
+
+You can also reference a workflow directly in the checkout.
+
 
 > Use skills/google-ads/SKILL.md for project client-a. Read its brief and ads.csv. Check spend against the qualified lead target, produce the local report and propose five changes for review. Stay offline.
 
@@ -54,6 +64,7 @@ Use UTF-8 CSV, headers, one currency and one measurement window. Normalize vendo
 
 | Run name | File and columns | Decision |
 | --- | --- | --- |
+| channels | channels.csv — channel, sessions, engaged_sessions, key_events | Compare traffic mix, engagement and key events per 100 sessions across channels. |
 | ads | ads.csv — campaign, cost, clicks, conversions. Optional search_term and value | Spend, CPC, CPA, conversion rate, ROAS and spend without conversions. Use currency units. |
 | search | search.csv — query, page, impressions, clicks, position | Examine visible queries in positions 4–15 by impressions. |
 | visibility | visibility.csv — engine, prompt, mentioned, cited | Share of observed answers mentioning or linking to the brand. Use 0 or 1 for flags. |
@@ -66,6 +77,17 @@ Use UTF-8 CSV, headers, one currency and one measurement window. Normalize vendo
 ## Optional direct reads
 
 All providers are disabled initially. Edit only the selected workspace's project.json. Keep its project value intact. Add provider names to the enabled array only for services approved for this project. Store secrets through environment variables supplied by a password manager or shell session. Never paste secrets into an agent chat or project files. Variable names include the uppercase slug with hyphens converted to underscores.
+
+### Google Analytics 4
+
+For client-a, add `"ga4"` to the enabled array and set `ga4_property` to the numeric property ID. Supply a short-lived, read-only Analytics OAuth token in `OP_CLIENT_A_GA4_TOKEN`. This sends the property ID, dates and requested fields directly to the [Analytics Data API](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport).
+
+```sh
+python3 ops.py pull client-a ga4 --start 2026-10-01 --end 2026-10-31
+python3 ops.py run client-a channels --file channels-TIMESTAMP.csv
+```
+
+Replace the filename with the printed CSV basename. The request groups sessions, engaged sessions and key events by [session default channel group](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema). Check the companion JSON for property timezone, sampling, thresholding and data loss. Key events may occur more than once in a session. For offline use, provide the four columns in `inputs/channels.csv` and run `python3 ops.py run client-a channels`.
 
 ### Google Search Console
 
@@ -87,7 +109,7 @@ Review terms, client permission and current vendor pricing first. The following 
 python3 ops.py pull client-a volume --allow-paid
 ```
 
-Both pulls save a dated CSV and JSON metadata under inputs. Volume is research material for the seo playbook. Check provider activity after timeouts before retrying. The toolkit has no shared key fallback, background sync, auto-retry or automatic deployment.
+All pulls save a dated CSV and JSON metadata under inputs. Volume is research material for the seo playbook. Check provider activity after timeouts before retrying. The toolkit has no shared key fallback, background sync, auto-retry or automatic deployment.
 
 ## Playbook directory
 

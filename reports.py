@@ -62,6 +62,25 @@ def spend(rows):
     return sorted(result, key=lambda r: r["cost"], reverse=True)
 
 
+def channels(rows):
+    groups = defaultdict(lambda: [Decimal(0)] * 3)
+    for row in rows:
+        sessions, engaged, events = (number(row[k]) for k in
+                                     ("sessions", "engaged_sessions", "key_events"))
+        if engaged > sessions:
+            raise ValueError("Engaged sessions exceed sessions. Check the report grain")
+        counts = groups[row["channel"]]
+        counts[0] += sessions
+        counts[1] += engaged
+        counts[2] += events
+    total = sum(v[0] for v in groups.values())
+    result = [dict(channel=k, sessions=s, share_pct=ratio(s, total, 100),
+                   engaged_sessions=e, engagement_pct=ratio(e, s, 100),
+                   key_events=n, events_per_100_sessions=ratio(n, s, 100))
+              for k, (s, e, n) in groups.items()]
+    return sorted(result, key=lambda r: r["sessions"], reverse=True)
+
+
 def search(rows):
     out = []
     for r in rows:
@@ -136,6 +155,7 @@ def accounts(path):
 
 
 REPORTS = {
+    "channels": ("channel sessions engaged_sessions key_events", channels),
     "ads": ("campaign cost clicks conversions", spend),
     "search": ("query page impressions clicks position", search),
     "visibility": ("engine prompt mentioned cited", visibility),

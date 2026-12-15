@@ -4,6 +4,7 @@ import csv
 from datetime import date
 import json
 import os
+import re
 from urllib.parse import quote
 from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler, Request
 from urllib.error import HTTPError, URLError
@@ -43,6 +44,41 @@ def gsc(project, site, start, end):
     rows = [dict(query=r["keys"][0], page=r["keys"][1], impressions=r["impressions"],
                  clicks=r["clicks"], position=r["position"]) for r in data.get("rows", [])]
     return rows, {"site": site, "start": start, "end": end, "scope": "Top rows only, up to 25000"}
+
+
+def ga4(project, property_id, start, end):
+    """Fetch channel-level counts only. Keep report limitations in the sidecar."""
+    if not re.fullmatch(r"[1-9][0-9]*", str(property_id)):
+        raise ValueError("Set ga4_property to a numeric property ID")
+    if not start or not end or date.fromisoformat(start) > date.fromisoformat(end):
+        raise ValueError("Supply a valid --start and --end")
+    metrics = ["sessions", "engagedSessions", "keyEvents"]
+    dimension = "sessionDefaultChannelGroup"
+    url = f"https://analyticsdata.googleapis.com/v1beta/properties/{property_id}:runReport"
+    data = post(url, "Bearer " + credential(project, "GA4_TOKEN"), {
+        "dateRanges": [{"startDate": start, "endDate": end}],
+        "dimensions": [{"name": dimension}],
+        "metrics": [{"name": m} for m in metrics],
+        "limit": "1000",
+    })
+    raw = data.get("rows", [])
+    if data.get("rowCount", 0) != len(raw):
+        raise ValueError("Incomplete GA4 report. Check the date range")
+    if ([m["name"] for m in data["metricHeaders"]] != metrics or
+            [d["name"] for d in data["dimensionHeaders"]] != [dimension]):
+        raise ValueError("Unexpected GA4 columns")
+    rows = []
+    for r in raw:
+        channel, = r["dimensionValues"]
+        sessions, engaged, events = r["metricValues"]
+        rows.append(dict(channel=channel["value"], sessions=sessions["value"],
+                         engaged_sessions=engaged["value"], key_events=events["value"]))
+    meta = data.get("metadata", {})
+    return rows, {"property": str(property_id), "start": start, "end": end,
+                  "time_zone": meta.get("timeZone"),
+                  "thresholding": meta.get("subjectToThresholding", False),
+                  "other_row_loss": meta.get("dataLossFromOtherRow", False),
+                  "sampling": meta.get("samplingMetadatas", [])}
 
 
 def volume(project, location, language, path, approved):
