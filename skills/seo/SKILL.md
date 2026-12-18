@@ -13,4 +13,6 @@ Group by user task and expected answer. Map each group to an existing canonical 
 
 Produce a prioritized queue with intent, primary query, action, URL, evidence and owner. Draft the highest-value item with a direct answer, examples, sourced claims, internal links, metadata and one next action. For a refresh provide a diff and preserve valuable URLs. Save CMS-ready Markdown as a draft. Set a baseline and a follow-up window for indexing, clicks and qualified conversions.
 
+Use the panel’s Search performance and Google AI traffic snapshots. Overall search already includes AI traffic. Compare the same property over equal periods. Check high-impression pages against qualified inquiries before prioritizing them.
+
 Record the project, input sources, date range, assumptions and review status with the deliverable.

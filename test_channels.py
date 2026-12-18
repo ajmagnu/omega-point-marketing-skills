@@ -17,7 +17,7 @@ class AcquisitionTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
-        env = patch.dict(os.environ, {"OP_HOME": tmp.name, "OP_ONE_GA4_TOKEN": "fixture"}, clear=True)
+        env = patch.dict(os.environ, {"OP_VAULT":"env", "OP_HOME": tmp.name, "OP_ONE_GA4_TOKEN": "fixture"}, clear=True)
         env.start()
         self.addCleanup(env.stop)
         self.one, self.settings = ops.workspace("one", True)

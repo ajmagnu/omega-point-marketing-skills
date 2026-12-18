@@ -15,4 +15,6 @@ For campaign economics use inputs/ads.csv with campaign,cost,clicks,conversions,
 
 Lead with actual vs baseline and target, show a time trend and the segment driving change, then a reconciliation table and next decision. Recompute ratios from sums. Represent missing data as unknown and label partial periods. Verify the HTML offline and compare three underlying rows with the source. Provide the artifact and reproducible refresh steps.
 
+Use the panel’s Qualified inquiries snapshot with source,campaign,inquiries,qualified,meetings,won for actual lead outcomes. Reconcile overlapping campaigns before aggregation. When a snapshot exists, use its JSON source details and report the period. Compare like-for-like cohorts only.
+
 Record the project, input sources, date range, assumptions and review status with the deliverable.

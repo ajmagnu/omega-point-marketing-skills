@@ -20,7 +20,7 @@ class Toolkit(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        for ctx in (patch.dict(os.environ, {"OP_HOME": tmp.name, "PATH": os.environ["PATH"]}, clear=True),
+        for ctx in (patch.dict(os.environ, {"OP_VAULT":"env", "OP_HOME": tmp.name, "PATH": os.environ["PATH"]}, clear=True),
                     redirect_stdout(io.StringIO()), patch("socket.socket.connect", side_effect=AssertionError("network"))):
             ctx.__enter__()
             self.addCleanup(ctx.__exit__, None, None, None)
@@ -98,7 +98,7 @@ class Toolkit(unittest.TestCase):
             self.assertEqual(payload["dimensions"], ["query","page"])
         path = next((self.a/"inputs").glob("*.csv"))
         ops.main(["run", "test-a", "search", "--file", path.name])
-        self.assertNotIn("test-only", "".join(p.read_text() for p in self.a.rglob("*") if p.is_file()))
+        self.assertNotIn(b"test-only", b"".join(p.read_bytes() for p in self.a.rglob("*") if p.is_file()))
 
     def test_volume(self):
         os.environ.update(OP_TEST_A_DFS_LOGIN="abc", OP_TEST_A_DFS_PASSWORD="def")

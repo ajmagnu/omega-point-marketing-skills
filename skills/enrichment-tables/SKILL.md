@@ -13,4 +13,6 @@ Use first-party data first. Test the join on a small sample and inspect ambiguou
 
 For address-level checks use inputs/contacts.csv with email,suppressed,status and `python3 ops.py run SLUG contacts` in a checkout. Suppressed is 0 or 1. Only explicit verified status across all duplicates qualifies for review. Keep missing addresses in a separate queue. Return the enriched table, exclusions, counts by disposition, provenance, estimated vs actual cost and next review date. Escape spreadsheet formulas on human-facing CSV exports.
 
+The integrations panel can use Apollo for people search by domain, then look up one approved person ID. Use the project's exclusions first. Check returned emails against inputs/suppression.csv and inputs/contacts.csv before verification. The verification workflow checks those files and requires approval for a direct lookup. Never promote held addresses automatically.
+
 Record the project, input sources, date range, assumptions and review status with the deliverable.

@@ -1,5 +1,6 @@
 """Omega Point local marketing workspace. Run python3 ops.py --help."""
 import argparse
+import csv
 from datetime import datetime, timezone
 import json
 import os
@@ -23,15 +24,20 @@ def inside(folder, name):
     return p
 
 
-def workspace(slug, create=False):
-    if not re.fullmatch("[a-z][a-z0-9-]{0,62}", slug):
-        raise ValueError("Use a lowercase project slug starting with a letter, then letters, digits or hyphens")
+def home_dir():
     home = Path(os.environ.get("OP_HOME", "~/.omega-point/marketing")).expanduser()
     if not home.is_absolute():
         raise ValueError("OP_HOME must be absolute")
     home = home.resolve()
     if ROOT == home or ROOT in home.parents:
         raise ValueError("Keep projects outside the toolkit repository")
+    return home
+
+
+def workspace(slug, create=False):
+    if not re.fullmatch("[a-z][a-z0-9-]{0,62}", slug):
+        raise ValueError("Use a lowercase project slug starting with a letter, then letters, digits or hyphens")
+    home = home_dir()
     project = inside(home, slug)
     if create:
         project.mkdir(mode=0o700, parents=True)
@@ -100,17 +106,38 @@ Record completed work, deliverable paths, outstanding decisions and the next che
 
 
 def main(argv=None):
+    import integrations
+    import measurement
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    panel = sub.add_parser("panel", help="Open the local integrations panel")
+    panel.add_argument("--no-open", action="store_true")
+    panel.add_argument("--port", type=int, default=0)
     sub.add_parser("list", help="List installed marketing workflows")
-    for cmd in ("init", "status", "run", "pull", "start"):
+    for cmd in ("init", "status", "run", "pull", "start", "import", "fetch", "history"):
         p = sub.add_parser(cmd)
         p.add_argument("project")
+        if cmd == "init":
+            p.add_argument("--name")
+            p.add_argument("--domain", default="")
+            p.add_argument("--preset", choices=integrations.PRESETS, default="growth")
+        if cmd in ("import", "fetch"):
+            p.add_argument("capability", choices=integrations.ROUTES)
+            p.add_argument("--start")
+            p.add_argument("--end")
+            if cmd == "import":
+                p.add_argument("--file", required=True)
+            else:
+                p.add_argument("--provider", required=True, choices=integrations.VENDORS)
+                p.add_argument("--query", default="")
+                p.add_argument("--title", default="")
+                p.add_argument("--allow-paid", action="store_true")
+                p.add_argument("--cleared", action="store_true")
         if cmd == "start":
             p.add_argument("skill", choices=skill_names())
             p.add_argument("--goal", required=True, help="Short task description. Keep sensitive details in brief.md")
         if cmd == "run":
-            p.add_argument("kind", choices=[*reports.REPORTS, "accounts"])
+            p.add_argument("kind", choices=[*reports.REPORTS, "accounts", "outreach", "ai_search", "leads"])
             p.add_argument("--file", help="Filename within this project's inputs")
         if cmd == "pull":
             p.add_argument("provider", choices=["gsc", "ga4", "volume"])
@@ -121,39 +148,51 @@ def main(argv=None):
     if args.command == "list":
         print("\n".join(skill_names()))
         return
+    if args.command == "panel":
+        import panel
+        return panel.serve(args.port, not args.no_open)
     slug = args.project
-    project, settings = workspace(slug, args.command == "init")
+    if args.command == "init":
+        integrations.setup(slug, dict(name=args.name or slug, domain=args.domain, preset=args.preset), True)
+    project, settings = workspace(slug)
     inputs = project / "inputs"
     if args.command == "start":
         print(start_job(project, args.skill, args.goal))
     elif args.command == "run":
         default = args.kind + (".json" if args.kind == "accounts" else ".csv")
         path = inside(inputs, args.file or default)
-        rows = reports.report(args.kind, path)
+        if args.kind in ("outreach", "ai_search", "leads"):
+            rows = measurement.parse(args.kind, path.read_text())
+            rows = ([measurement.summary("leads", rows)] if args.kind == "leads"
+                    else getattr(measurement, args.kind)(rows))
+        else:
+            rows = reports.report(args.kind, path)
         dest = output(project, args.kind)
         title = f"{slug} / {args.kind} / {path.name} / {dest.name[:8]}"
         (dest / "report.html").write_text(reports.dashboard(title, rows))
         (dest / "report.json").write_text(json.dumps(rows, default=str, indent=2) + "\n")
         print(dest / "report.html")
-    elif args.command == "pull":
-        if args.provider not in settings["enabled"]:
-            raise ValueError("Enable this provider in this project's project.json first")
-        if args.provider == "gsc":
-            rows, meta = providers.gsc(slug, settings.get("gsc_site"), args.start, args.end)
-            prefix = "search"
-        elif args.provider == "ga4":
-            rows, meta = providers.ga4(slug, settings.get("ga4_property"), args.start, args.end)
-            prefix = "channels"
+    elif args.command == "history":
+        print(integrations.encode(integrations.history(project)))
+    elif args.command in ("pull", "import", "fetch"):
+        if args.command == "pull":
+            kind, vendor = {"gsc": ("search", "gsc"), "ga4": ("channels", "ga4"),
+                            "volume": ("volume", "dataforseo")}[args.provider]
+            params = dict(provider=vendor, approved=args.allow_paid)
+            if kind == "volume":
+                if not args.allow_paid or "volume" not in settings["enabled"]:
+                    raise ValueError("Enable keyword volume and approve this paid request.")
+                params["query"] = inside(inputs, "keywords.txt").read_text()
+        elif args.command == "import":
+            kind = args.capability
+            params = dict(provider="csv", csv=inside(inputs, args.file).read_text())
         else:
-            rows, meta = providers.volume(slug, settings.get("location_code"), settings.get("language_code"),
-                                          inside(inputs, "keywords.txt"), args.allow_paid)
-            prefix = "volume"
-        name = prefix + "-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        export = inside(inputs, name + ".csv")
-        providers.save_export(export, rows)
-        with inside(inputs, name + ".json").open("x") as f:
-            json.dump(dict(project=slug, provider=args.provider, rows=len(rows), **meta), f, indent=2)
-        print(export, meta)
+            kind = args.capability
+            params = dict(provider=args.provider, approved=args.allow_paid, cleared=args.cleared,
+                          query=args.query, title=args.title)
+        result = integrations.execute(slug, kind, dict(params, start=args.start, end=args.end))
+        print(inputs / result["file"])
+        print(integrations.encode(result["metrics"]))
     else:
         print(project)
         print("Enabled providers:", ", ".join(settings["enabled"]) or "none")
@@ -164,5 +203,5 @@ if __name__ == "__main__":
     os.umask(0o077)
     try:
         main()
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
         sys.exit(f"Stopped: {exc}")

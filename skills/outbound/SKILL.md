@@ -13,4 +13,6 @@ Classify each thread as interested, question, objection, referral, later, automa
 
 Return drafts keyed by campaign and thread with rationale, owner, follow-up date and hold reasons. Measure delivered → human reply → positive reply → meeting → qualified opportunity. Keep drafts local until explicit sending instructions cover recipients and content.
 
+Use Campaign outcomes in the local panel or run `python3 ops.py run SLUG outreach` with one row per campaign in inputs/outreach.csv. Track campaign,sent,delivered,replies,positive,meetings,won as distinct prospects at nested stages by first-send window. Reconcile the same cohort after replies mature. Keep inputs/suppression.csv current before paid verification. Never infer consent from a verification result.
+
 Record the project, input sources, date range, assumptions and review status with the deliverable.

@@ -13,4 +13,6 @@ Code one row per successful answer. Mention means an unambiguous brand reference
 
 Report sample sizes, coverage, rate per engine, missed questions and sources competitors earned. Compare like-for-like panels only. Suggest one factual improvement for each valuable gap, naming the page and evidence needed. Retest the unchanged panel. Never describe a small sample as market share.
 
+For Google, inspect the Google AI traffic snapshot separately from Answer visibility. For Exa, read the saved answer and citation URLs before accepting automatic name matches. One lookup is a single sample. Import the complete engine and prompt panel as one CSV per window for comparisons.
+
 Record the project, input sources, date range, assumptions and review status with the deliverable.
